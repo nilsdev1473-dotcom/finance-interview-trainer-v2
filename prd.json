@@ -1,0 +1,330 @@
+{
+  "projectName": "finance-interview-trainer-v2",
+  "branchName": "feature/initial-build",
+  "userStories": [
+    {
+      "id": 1,
+      "title": "Design System Foundation",
+      "description": "Initialize the Next.js 14 App Router project with TypeScript and establish the full design system: globals.css with CSS custom properties, tailwind.config.ts with extended theme, and app/layout.tsx with Lexend and Source Sans 3 fonts loaded via next/font/google. Install all required dependencies: framer-motion, lucide-react, recharts, @supabase/supabase-js, groq-sdk, openai. The theme follows DESIGN_SYSTEM.md: Dark OLED mode with primary #0F172A, secondary #1E3A8A, CTA gold #CA8A04, dark background #09090B, text #FAFAFA. Fonts must NEVER be Inter, Roboto, or Arial.",
+      "acceptanceCriteria": [
+        "globals.css defines CSS custom properties: --background (#09090B), --foreground (#FAFAFA), --primary (#0F172A), --secondary (#1E3A8A), --accent (#CA8A04), --card (rgba of #0F172A), --border (white/10), --success (#16A34A), --warning (#D97706), --danger (#DC2626)",
+        "tailwind.config.ts extends colors using CSS var references for all design tokens: colors.primary, colors.secondary, colors.accent, colors.background, colors.foreground, colors.card, colors.border, colors.success, colors.warning, colors.danger",
+        "app/layout.tsx imports Lexend (weights 300,400,500,600,700) and Source Sans 3 (weights 300,400,500,600,700) via next/font/google — no Inter, Roboto, or Arial anywhere",
+        "tailwind.config.ts sets fontFamily.sans to Lexend CSS variable and fontFamily.body to Source Sans 3 CSS variable",
+        "globals.css includes @media (prefers-reduced-motion: reduce) rule that sets transition-duration and animation-duration to 0.01ms for all elements",
+        "package.json includes all required deps: next@14, react@18, typescript, tailwindcss, framer-motion, lucide-react, recharts, @supabase/supabase-js, groq-sdk, openai",
+        "tailwind.config.ts configures borderRadius: lg=0.5rem, xl=0.75rem, 2xl=1rem matching design system card/button radius specs",
+        "app/layout.tsx sets dark background color via className, applies font CSS variables to <html> element, includes app metadata title and description",
+        "globals.css sets body background to var(--background) and color to var(--foreground) with font-family pointing to Lexend variable",
+        "No TypeScript errors and no ESLint warnings on all config and layout files"
+      ],
+      "priority": 1,
+      "passes": false
+    },
+    {
+      "id": 2,
+      "title": "Shared UI Component Library",
+      "description": "Build all reusable UI components in components/ui/ with complete interactive state coverage (Default, Hover, Active, Focus, Disabled) and Framer Motion animations. Components: Button (primary/secondary/ghost/danger variants + loading state), Card (glassmorphism variant + solid variant), Badge (success/warning/danger/info/neutral), Input (with label, error, success states), Progress (animated fill). All components use Lucide React for icons, cursor-pointer on all interactive elements, and smooth transitions 150-300ms.",
+      "acceptanceCriteria": [
+        "Button: Framer Motion whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} transition={{ duration: 0.15, ease: 'easeInOut' }}; focus shows ring-2 ring-accent ring-offset-2 ring-offset-background; disabled shows opacity-50 cursor-not-allowed pointer-events-none",
+        "Button variants: primary (bg-accent text-black font-semibold), secondary (bg-secondary/20 border border-secondary/50 text-secondary), ghost (bg-transparent hover:bg-white/5 text-foreground), danger (bg-danger/20 hover:bg-danger/30 border border-danger/50 text-danger)",
+        "Button loading state: isLoading prop replaces children with Framer Motion spinning Loader2 icon from lucide-react (animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 0.8, ease: 'linear' }}); button is disabled during loading",
+        "Button: cursor-pointer on all non-disabled variants; all transitions 150ms ease; rounded-lg per design system",
+        "Card glassmorphism variant: backdrop-blur-xl bg-white/5 border border-white/10 rounded-xl; solid variant: bg-card border border-border rounded-xl; both support optional hover ring via hoverable prop (hover:ring-1 hover:ring-accent/50 transition-all 200ms)",
+        "Card supports Framer Motion entrance via motion.div wrapper: initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} with configurable delay prop for stagger support; transition duration 0.3s",
+        "Badge: rounded-full px-2.5 py-0.5 text-xs font-medium border; success=bg-success/20 text-success border-success/30; warning=bg-warning/20 text-warning border-warning/30; danger=bg-danger/20 text-danger border-danger/30; info=bg-secondary/20 text-secondary border-secondary/30; neutral=bg-white/10 text-foreground/70 border-white/10",
+        "Input: rounded-lg border border-border bg-white/5 px-3 py-2 text-sm; focus shows ring-2 ring-accent border-accent transition-all 150ms; error state shows ring-danger border-danger with error message rendered below in text-danger text-xs; success state shows ring-success border-success; all states 150ms transition",
+        "Input accepts label prop rendered above in text-sm font-medium text-foreground/80; accepts error and success string props",
+        "Progress: Framer Motion animates width from 0 to value on mount using initial={{ width: 0 }} animate={{ width: `${value}%` }} transition={{ duration: 0.8, ease: 'easeOut' }}; color threshold: value < 40 = bg-danger, 40-70 = bg-warning, >70 = bg-success; rounded-full track bg-white/10",
+        "All components exported from components/ui/index.ts barrel file with named exports",
+        "All components accept className prop for Tailwind extension; no inline style attributes",
+        "No TypeScript errors on any component file"
+      ],
+      "priority": 2,
+      "passes": false
+    },
+    {
+      "id": 3,
+      "title": "SDK Clients & Environment Config",
+      "description": "Set up all third-party SDK clients and environment variable configuration. Create .env.local.example with all required keys, lib/groq.ts (Groq SDK singleton), lib/openai.ts (OpenAI SDK singleton), lib/supabase.ts (Supabase browser + server clients). All clients are server-side only except Supabase browser client.",
+      "acceptanceCriteria": [
+        ".env.local.example documents all required vars: OPENAI_API_KEY, GROQ_API_KEY, NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, NEXT_PUBLIC_APP_URL with placeholder values and comments",
+        "lib/groq.ts exports a singleton Groq client instantiated with GROQ_API_KEY; throws Error('GROQ_API_KEY is not set') if env var missing; no 'use client' directive",
+        "lib/openai.ts exports a singleton OpenAI client instantiated with OPENAI_API_KEY; throws Error('OPENAI_API_KEY is not set') if env var missing; no 'use client' directive",
+        "lib/supabase.ts exports createBrowserClient() returning SupabaseClient using NEXT_PUBLIC_ vars and createServerClient() using service role key for API routes",
+        "No OPENAI_API_KEY, GROQ_API_KEY, or SUPABASE_SERVICE_ROLE_KEY referenced in any file without 'use server' or outside lib/ API files",
+        "All lib files are TypeScript with no errors and explicit return types"
+      ],
+      "priority": 3,
+      "passes": false
+    },
+    {
+      "id": 4,
+      "title": "Supabase Database Schema",
+      "description": "Create the Supabase PostgreSQL schema for the qa_pairs data collection table and TypeScript type definitions. The qa_pairs table stores every Q&A interaction for future fine-tuning, cost analytics, and performance tracking.",
+      "acceptanceCriteria": [
+        "supabase/migrations/001_create_qa_pairs.sql creates qa_pairs table with columns: id (uuid primary key default gen_random_uuid()), user_id (uuid nullable), session_id (uuid not null), question (text not null), user_answer (text not null), score (integer check 0-100), feedback (jsonb), model_used (text check in ('groq','gpt-4')), cost_usd (numeric(10,6)), created_at (timestamptz default now())",
+        "SQL migration creates index: CREATE INDEX idx_qa_pairs_session ON qa_pairs(session_id)",
+        "types/database.ts exports: QAPair interface matching all table columns with TypeScript types, QAPairInsert omitting id and created_at, EvaluationFeedback interface with strengths (string[]), improvements (string[]), missedConcepts (string[])",
+        "types/database.ts exports Database type compatible with Supabase generic client typing",
+        "No TypeScript errors in types/database.ts"
+      ],
+      "priority": 4,
+      "passes": false
+    },
+    {
+      "id": 5,
+      "title": "Finance Question Bank",
+      "description": "Create a TypeScript question bank with 100 technical finance interview questions across 4 categories (Valuation, Accounting, M&A, Markets) with 25 questions each. Each question has difficulty, answer rubric, and isComplex flag for hybrid model routing.",
+      "acceptanceCriteria": [
+        "lib/questions.ts exports QUESTIONS array typed as FinanceQuestion[] with exactly 100 entries",
+        "FinanceQuestion type: { id: number, category: 'Valuation'|'Accounting'|'M&A'|'Markets', difficulty: 'Easy'|'Medium'|'Hard', question: string, rubric: string, isComplex: boolean }",
+        "Exactly 25 questions per category (Valuation: id 1-25, Accounting: 26-50, M&A: 51-75, Markets: 76-100)",
+        "isComplex is true for questions containing topics: merger model, accretion/dilution, LBO/leveraged buyout, cap table, WACC calculation, terminal value, DCF valuation, precedent transactions",
+        "At least 15 questions total have isComplex: true to ensure meaningful GPT-4 routing",
+        "Difficulty distribution per category approximately: 8 Easy, 10 Medium, 7 Hard",
+        "All questions are realistic IB/PE/hedge fund interview-level finance questions",
+        "lib/questions.ts exports: getRandomQuestions(n: number, categories?: string[]) => FinanceQuestion[], getQuestionsByCategory(cat: string) => FinanceQuestion[], getComplexQuestions() => FinanceQuestion[]",
+        "No TypeScript errors in lib/questions.ts"
+      ],
+      "priority": 5,
+      "passes": false
+    },
+    {
+      "id": 6,
+      "title": "Speech-to-Text API Route",
+      "description": "Implement POST /api/transcribe that accepts a browser audio blob, sends it to OpenAI Whisper API, and returns the transcript text.",
+      "acceptanceCriteria": [
+        "app/api/transcribe/route.ts handles POST requests with multipart/form-data containing 'audio' field",
+        "Accepts audio MIME types: audio/webm, audio/webm;codecs=opus, audio/mp4, audio/wav, audio/mpeg",
+        "Calls openai.audio.transcriptions.create with model 'whisper-1' and the audio file",
+        "Returns 200 JSON { transcript: string } on success",
+        "Returns 400 JSON { error: 'No audio file provided' } if audio field missing",
+        "Returns 400 JSON { error: 'File too large. Max 25MB.' } if file exceeds 25MB",
+        "Returns 500 JSON { error: string } on Whisper API failure with the error message",
+        "No OPENAI_API_KEY exposed in any response body",
+        "No TypeScript errors in route handler; fully typed request/response"
+      ],
+      "priority": 6,
+      "passes": false
+    },
+    {
+      "id": 7,
+      "title": "Text-to-Speech API Route",
+      "description": "Implement POST /api/speak that accepts text and streams OpenAI TTS audio (nova voice) back to the client for playback.",
+      "acceptanceCriteria": [
+        "app/api/speak/route.ts handles POST requests with JSON body { text: string }",
+        "Calls openai.audio.speech.create with model 'tts-1', voice 'nova', input text",
+        "Returns audio stream with Content-Type: audio/mpeg header",
+        "Returns 400 JSON { error: 'Text is required' } if text field missing or empty",
+        "Returns 400 JSON { error: 'Text exceeds 4096 character limit' } if text too long",
+        "Returns 500 JSON { error: string } on TTS API failure",
+        "No OPENAI_API_KEY exposed in any response body",
+        "No TypeScript errors in route handler"
+      ],
+      "priority": 7,
+      "passes": false
+    },
+    {
+      "id": 8,
+      "title": "Hybrid Evaluation API Route",
+      "description": "Implement POST /api/evaluate with hybrid model routing: Groq Llama 3.1 70B for standard questions, GPT-4 for complex finance topics. Returns structured evaluation scores and saves every interaction to Supabase qa_pairs.",
+      "acceptanceCriteria": [
+        "app/api/evaluate/route.ts handles POST with JSON body { question: string, answer: string, rubric: string, sessionId: string, questionId: number }",
+        "COMPLEX_TOPICS array: ['merger model', 'accretion dilution', 'leveraged buyout', 'cap table', 'wacc calculation', 'terminal value', 'dcf', 'precedent transactions']; isComplex checks question.toLowerCase() against each",
+        "Complex questions routed to OpenAI GPT-4 (gpt-4-turbo-preview); standard questions routed to Groq model 'llama-3.1-70b-versatile'",
+        "Evaluation prompt scores on: technical accuracy (40%), completeness (30%), structure/clarity (20%), industry terminology (10%) with structured JSON output requested",
+        "Response parsed into { score: number, strengths: string[], improvements: string[], missedConcepts: string[], modelUsed: 'groq'|'gpt-4', costUsd: number }",
+        "costUsd calculated from token usage: Groq at $0.00000059/token, GPT-4 at $0.00003/input + $0.00006/output token",
+        "After evaluation, inserts row into Supabase qa_pairs with all fields via server client",
+        "Returns 400 JSON { error: string } if any required field missing",
+        "Returns 500 JSON { error: string } on API or DB failure",
+        "Response matches EvaluationResponse TypeScript type exported from types/evaluation.ts",
+        "No API keys in response body; no TypeScript errors"
+      ],
+      "priority": 8,
+      "passes": false
+    },
+    {
+      "id": 9,
+      "title": "Voice Recording Hook",
+      "description": "Create the useVoiceRecorder custom React hook managing browser MediaRecorder API for voice capture, with permission handling, state management, and cleanup.",
+      "acceptanceCriteria": [
+        "hooks/useVoiceRecorder.ts exports useVoiceRecorder() hook with return type: { isRecording: boolean, startRecording: () => Promise<void>, stopRecording: () => void, audioBlob: Blob | null, error: string | null, isSupported: boolean }",
+        "startRecording calls navigator.mediaDevices.getUserMedia({ audio: true }) and initializes MediaRecorder",
+        "MIME type preference order: 'audio/webm;codecs=opus', 'audio/webm', 'audio/mp4' — uses first supported",
+        "stopRecording calls mediaRecorder.stop() and collects chunks into Blob, sets audioBlob state",
+        "error state set to 'Microphone permission denied' on NotAllowedError, 'MediaRecorder not supported' when API unavailable, error.message for other failures",
+        "isSupported is false when typeof MediaRecorder === 'undefined' (SSR safe — checks at runtime not module scope)",
+        "useEffect cleanup stops active MediaRecorder and calls stream.getTracks().forEach(t => t.stop()) on unmount",
+        "audioBlob reset to null at start of each new recording session",
+        "No TypeScript errors; hook is 'use client' safe"
+      ],
+      "priority": 9,
+      "passes": false
+    },
+    {
+      "id": 10,
+      "title": "Interview Setup Form Page",
+      "description": "Build the app/page.tsx landing page where users configure their interview session with job role, preparation notes, and optional CV upload. Uses Framer Motion stagger animations and persists config to sessionStorage.",
+      "acceptanceCriteria": [
+        "app/page.tsx renders a centered setup form with: job role selector (IB Analyst, PE Associate, Hedge Fund Analyst, Corporate Development, General Finance), preparation notes textarea (max 1000 chars with live character counter), optional CV PDF upload (max 5MB)",
+        "Framer Motion staggerChildren on form container: each field section uses initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }} with 0.1s stagger delay between sections",
+        "Job role selector uses native select or custom dropdown styled as glassmorphism card; Lucide ChevronDown icon; focus ring-2 ring-accent; hover bg-white/5 transition 150ms",
+        "CV upload: hidden file input triggered by styled button with Lucide Upload icon; after selection shows filename + size with Lucide FileText icon; error text shown if type !== PDF or size > 5MB",
+        "Start Interview button: disabled (opacity-50 cursor-not-allowed) until job role selected; on click shows Framer Motion loading spinner (Loader2) for 300ms while saving to sessionStorage",
+        "sessionStorage.setItem saves JSON: { jobRole, preparationNotes, cvFileName, sessionId } where sessionId = crypto.randomUUID()",
+        "router.push('/interview') called after sessionStorage save succeeds",
+        "Layout: max-w-lg mx-auto px-4, vertically centered on desktop; single column full-width on 375px mobile",
+        "Page header: app name 'Finance Interview Trainer' in text-2xl font-bold tracking-tight, subtitle in text-sm text-foreground/60",
+        "CTA button uses accent (#CA8A04) background with black text and Framer Motion whileHover/whileTap scale states",
+        "All interactive elements have cursor-pointer; no emojis — Lucide icons only"
+      ],
+      "priority": 10,
+      "passes": false
+    },
+    {
+      "id": 11,
+      "title": "Voice Interface Component",
+      "description": "Build the VoiceInterface component with animated microphone button, pulsing ring during recording, waveform visualization, and status badge. All animations via Framer Motion respecting prefers-reduced-motion.",
+      "acceptanceCriteria": [
+        "components/VoiceInterface.tsx accepts props: { status: 'idle'|'listening'|'thinking'|'speaking', onStartRecording: () => void, onStopRecording: () => void, isDisabled?: boolean }",
+        "Mic button: 64px circular Framer Motion button; Lucide Mic icon when idle, Square icon when listening (stop action), Volume2 when speaking; cursor-pointer; min touch target 44px",
+        "Hover: whileHover={{ scale: 1.05 }} on mic button (unless disabled or listening); whileTap={{ scale: 0.95 }}; focus ring-2 ring-accent",
+        "During 'listening': Framer Motion pulsing ring behind button — absolute positioned div with animate={{ scale: [1, 1.5], opacity: [0.8, 0] }} transition={{ repeat: Infinity, duration: 1.5, ease: 'easeOut' }} in accent color",
+        "Waveform: 5 bars during 'listening' only — each bar is Framer Motion div with animate={{ height: ['8px','32px','8px'] }} transition={{ repeat: Infinity, duration: 0.6, delay: index*0.12 }} in accent color, rounded-full",
+        "StatusBadge using shared Badge component: idle=neutral text 'Ready', listening=danger text 'Recording', thinking=warning text 'Thinking', speaking=info text 'Speaking'",
+        "During 'thinking': Framer Motion Loader2 icon from Lucide replacing mic button with animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 0.8, ease: 'linear' }}",
+        "Disabled state: overall opacity-50 pointer-events-none; no hover/tap animations fire",
+        "prefers-reduced-motion: all repeat animations use reducedMotion variant { opacity: 1, scale: 1 } via Framer Motion useReducedMotion hook",
+        "No TypeScript errors; aria-label on mic button matches current status"
+      ],
+      "priority": 11,
+      "passes": false
+    },
+    {
+      "id": 12,
+      "title": "Evaluation Display Component",
+      "description": "Build the EvaluationDisplay component showing AI evaluation results: score gauge with count-up animation, color-coded lists for strengths/improvements/missed concepts, model badge, and per-question cost. Staggered reveal via Framer Motion.",
+      "acceptanceCriteria": [
+        "components/EvaluationDisplay.tsx accepts props: { evaluation: EvaluationResponse | null, isLoading: boolean }",
+        "isLoading shows 3 skeleton cards (rounded-xl bg-white/5 animate-pulse) for score, strengths, improvements areas",
+        "Score: text-7xl font-bold number with Framer Motion count-up from 0 to score.value over 1.2s using useMotionValue + useEffect with requestAnimationFrame or spring animation",
+        "Score color: score < 40 = text-danger, 40-70 = text-warning, > 70 = text-success; applied after animation completes",
+        "SVG circular gauge: 120px circle, stroke-dasharray/stroke-dashoffset animated via Framer Motion from full offset to score-proportional offset, stroke colored by score range, bg track stroke-white/10",
+        "Strengths section: heading with Lucide TrendingUp icon; each item has Lucide CheckCircle2 text-success icon + text; Framer Motion stagger: initial={{ opacity:0, x:-10 }} animate={{ opacity:1, x:0 }} with 0.08s delay per item",
+        "Improvements section: Lucide AlertCircle text-warning icon per item; same stagger pattern with 0.08s additional delay after strengths",
+        "Missed concepts section: only rendered when missedConcepts.length > 0; Lucide XCircle text-danger icon; section header 'Key Concepts Missed'",
+        "Footer row: ModelBadge (Badge info='Groq Llama 3.1' or Badge warning='GPT-4') + cost text 'Cost: $X.XXXXXX' in text-sm text-foreground/50",
+        "Entire component: Framer Motion initial={{ opacity:0, y:30 }} animate={{ opacity:1, y:0 }} transition={{ duration:0.4 }} wrapper",
+        "null evaluation with isLoading=false renders null (no output)",
+        "No TypeScript errors; EvaluationResponse imported from types/evaluation.ts"
+      ],
+      "priority": 12,
+      "passes": false
+    },
+    {
+      "id": 13,
+      "title": "Interview Session Page",
+      "description": "Build app/interview/page.tsx orchestrating the full interview flow: question display, voice recording, transcription, evaluation, running cost tracking, and navigation between questions. Ends after 15 questions and routes to summary.",
+      "acceptanceCriteria": [
+        "app/interview/page.tsx reads sessionStorage { jobRole, sessionId }; if missing redirects to / via router.replace",
+        "Initializes 15 questions via getRandomQuestions(15) on mount, stores in state",
+        "Question display: question text text-lg leading-relaxed, row of Badge for category + Badge for difficulty above question, question counter '3 / 15' with animated Progress bar (value=(current/15)*100)",
+        "Framer Motion AnimatePresence on question card: exit={{ opacity:0, x:-60 }} then enter={{ opacity:0, x:60 }} animate={{ opacity:1, x:0 }} transition={{ duration:0.3 }} between question changes",
+        "VoiceInterface integrated below question; status prop driven by page state machine: idle → listening (on startRecording) → thinking (on stopRecording, during STT) → idle (after transcript ready)",
+        "On stopRecording: POSTs audioBlob as FormData to /api/transcribe; sets status='thinking' during fetch; on response sets transcript in state and status='idle'",
+        "Transcript shown in read-only textarea (resize-none) below VoiceInterface; placeholder 'Your transcribed answer will appear here...' shown when empty; 'Transcribing...' shown during STT",
+        "Submit Answer button: appears when transcript non-empty and no evaluation yet; disabled with loading spinner while POSTing to /api/evaluate; Framer Motion fadeIn on appear",
+        "On evaluation response: sets evaluation state; displays EvaluationDisplay; updates running cost total",
+        "Running cost total: displayed top-right in header as '$0.0000' (4 decimal places); Framer Motion number animation on each update using useSpring",
+        "Next Question button: appears after evaluation; Framer Motion fadeIn; on click increments question index, clears transcript and evaluation state",
+        "After question 15 (index 14 complete): button label='View Results'; saves results array to sessionStorage; router.push('/summary')",
+        "All API errors caught and shown via inline error Banner component (Lucide AlertTriangle + error message + dismiss button); not toast — inline in flow",
+        "Mobile layout: stacked single column; lg: two-column grid (question+voice left, evaluation right)",
+        "No TypeScript errors"
+      ],
+      "priority": 13,
+      "passes": false
+    },
+    {
+      "id": 14,
+      "title": "Performance Dashboard Component",
+      "description": "Build PerformanceDashboard component showing overall score, Recharts RadarChart by category, Recharts BarChart for score distribution per question, and strengths/weaknesses text summary extracted from all evaluations.",
+      "acceptanceCriteria": [
+        "components/PerformanceDashboard.tsx accepts props: { results: QuestionResult[] } where QuestionResult: { questionId: number, category: string, question: string, score: number, modelUsed: 'groq'|'gpt-4', costUsd: number, strengths: string[], improvements: string[] }",
+        "Overall score card: average score across all results, text-8xl font-bold with Framer Motion count-up 0→value 1.5s, color-coded by range, inside glassmorphism Card",
+        "Recharts RadarChart: 4 axes (Valuation, Accounting, M&A, Markets) — each axis value is average score for that category; ResponsiveContainer width='100%' height={300}; Radar fill='var(--accent)' fillOpacity={0.2} stroke='var(--accent)'; PolarGrid stroke='rgba(255,255,255,0.1)'",
+        "Recharts BarChart: x-axis labels Q1–Q15, y-axis 0–100; each bar Cell colored: score<40=var(--danger), 40-70=var(--warning), >70=var(--success); CartesianGrid strokeDasharray='3 3' stroke='rgba(255,255,255,0.05)'; all text fill='rgba(255,255,255,0.6)'",
+        "Top strengths: collect all strengths strings from all evaluations, show top 3 most common; each with Lucide CheckCircle2 text-success",
+        "Top weaknesses: collect all improvements strings, show top 3; each with Lucide AlertCircle text-warning",
+        "Framer Motion staggerChildren on mount: each Card section initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }} with 0.15s stagger",
+        "All charts wrapped in glassmorphism Card (backdrop-blur-xl bg-white/5 border border-white/10 rounded-xl) with p-6",
+        "Fully responsive: single column on mobile, 2-column grid (radar | bar) on lg:1024px",
+        "No TypeScript errors; recharts imported correctly"
+      ],
+      "priority": 14,
+      "passes": false
+    },
+    {
+      "id": 15,
+      "title": "Cost Analytics Dashboard Component",
+      "description": "Build CostAnalyticsDashboard component showing total session cost breakdown, model usage split, savings vs OpenAI-only baseline, and interactive monthly projection calculator.",
+      "acceptanceCriteria": [
+        "components/CostAnalyticsDashboard.tsx accepts props: { results: QuestionResult[], totalSttCostUsd: number, totalTtsCostUsd: number }",
+        "Total cost card: sum of all result.costUsd + totalSttCostUsd + totalTtsCostUsd; Framer Motion count-up animation from 0 to total over 1.2s; text-5xl font-bold text-accent",
+        "Cost breakdown table (glassmorphism Card): rows for Evaluation ($X.XX — breakdown of Groq vs GPT-4 costs), Speech-to-Text ($X.XX via Whisper), Text-to-Speech ($X.XX via OpenAI TTS), Total row with border-t border-white/10; all monetary values formatted to 4 decimal places",
+        "Model usage: counts groq vs gpt-4 in results; shows 'X/15 via Groq (Y%)' and 'Z/15 via GPT-4 (W%)'; Recharts or simple CSS progress bars for visual split using accent and warning colors",
+        "Savings calculation: OpenAI-only baseline = totalQuestions * averageCostPerQuestion * 50 (50x multiple); shows 'vs OpenAI-only: $X.XX' and 'Savings: $X.XX (66%+)' in text-success; savings number uses Framer Motion scale 1.1→1.0 on enter",
+        "Monthly projection: Input field (type='number', default value 100) labeled 'Sessions per month'; updates projected monthly cost in real-time as user types (value * totalCost); displayed as '$X.XX / month'",
+        "All cards use glassmorphism Card component; p-6 padding; rounded-xl",
+        "Framer Motion stagger on mount for each card (0.1s delay between cards)",
+        "No TypeScript errors"
+      ],
+      "priority": 15,
+      "passes": false
+    },
+    {
+      "id": 16,
+      "title": "Session Summary Page",
+      "description": "Build app/summary/page.tsx combining PerformanceDashboard and CostAnalyticsDashboard, showing session metadata, export to JSON, share link copy, and navigation back to setup.",
+      "acceptanceCriteria": [
+        "app/summary/page.tsx reads sessionStorage { jobRole, sessionId, results, totalSttCostUsd, totalTtsCostUsd }; redirects to / if results missing or empty",
+        "Page header: 'Interview Complete' in text-3xl font-bold tracking-tight, jobRole Badge below, session date formatted as 'March 6, 2026', questions answered count",
+        "PerformanceDashboard rendered with results data below header",
+        "CostAnalyticsDashboard rendered below performance section",
+        "Download Report button: Lucide Download icon + label; on click creates JSON blob from { sessionId, jobRole, results, totalCost, date } and triggers browser download as finance-interview-{sessionId.slice(0,8)}.json",
+        "Share button: Lucide Share2 icon + 'Copy Link'; copies window.location.href + '?session=' + sessionId to clipboard via navigator.clipboard.writeText; shows inline success text 'Copied!' for 2s then reverts",
+        "Toast notification: fixed bottom-right, glassmorphism style (bg-white/10 backdrop-blur-xl border border-white/10 rounded-xl), Framer Motion initial={{ opacity:0, y:20, x:20 }} animate={{ opacity:1, y:0, x:0 }}, auto-dismiss after 2s with exit animation",
+        "Start New Interview button: Lucide RefreshCw icon; on click clears sessionStorage and router.push('/')",
+        "Framer Motion page entrance: staggerChildren 0.2s delay — header, performance section, cost section, export buttons each reveal sequentially",
+        "Layout: single column on mobile (375px); lg:1024px two-column grid for PerformanceDashboard (left) and CostAnalyticsDashboard (right) side by side",
+        "Dark OLED background, gold accent on download CTA, Lexend font for all headings",
+        "No TypeScript errors"
+      ],
+      "priority": 16,
+      "passes": false
+    },
+    {
+      "id": 17,
+      "title": "Accessibility & Responsive Audit",
+      "description": "Audit and fix all pages and components for WCAG AA accessibility compliance and mobile responsiveness at all required breakpoints (375px, 768px, 1024px, 1440px).",
+      "acceptanceCriteria": [
+        "All pages render without horizontal scroll at 375px; all content visible and usable",
+        "All pages tested at 768px, 1024px, 1440px breakpoints with no layout overflow or clipping",
+        "All touch targets (buttons, links, inputs) are minimum 44×44px on mobile",
+        "All interactive elements reachable via keyboard Tab in logical document order",
+        "All interactive elements show visible focus ring (ring-2 ring-accent) when focused via keyboard — not just mouse",
+        "All icon-only buttons have aria-label attribute describing the action (e.g., aria-label='Start recording')",
+        "Radar chart and bar chart have role='img' and aria-label describing the chart content",
+        "Recording status changes announced via aria-live='polite' region updating with current status text",
+        "Color contrast ratio ≥ 4.5:1 verified for all body text, labels, and badge text against their backgrounds",
+        "useReducedMotion hook applied in VoiceInterface and EvaluationDisplay to disable repeating animations",
+        "No console errors or warnings at any breakpoint in browser DevTools",
+        "app/layout.tsx includes lang='en' on <html> element"
+      ],
+      "priority": 17,
+      "passes": false
+    }
+  ]
+}
