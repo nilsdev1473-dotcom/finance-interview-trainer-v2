@@ -1,0 +1,22 @@
+## Codebase Patterns
+- lib/ files are server-side only (no 'use client'); throw errors at module init if env vars missing
+- Supabase: use createBrowserClient() (anon key, NEXT_PUBLIC vars) vs createServerClient() (service role, bypasses RLS)
+- groq-sdk default import: `import Groq from 'groq-sdk'` with `new Groq({ apiKey })`
+- openai default import: `import OpenAI from 'openai'` with `new OpenAI({ apiKey })`
+- TypeScript env var pattern: const x = process.env.VAR; if (!x) throw Error(...); then x is narrowed to string
+---
+
+# Ralph Progress Log
+Started: Fri Mar  6 11:05:31 UTC 2026
+---
+
+## 2026-03-06 - Story 3
+- Implemented SDK Clients & Environment Config
+- Files changed: `.env.local.example`, `lib/groq.ts`, `lib/openai.ts`, `lib/supabase.ts`
+- **Learnings for future iterations:**
+  - `@supabase/supabase-js` exports `createClient` and `SupabaseClient` type directly — no `@supabase/ssr` package needed
+  - Throwing at module init is fine for server-only lib files; Next.js only evaluates them during SSR/API routes
+  - Use function wrappers (`createBrowserClient`/`createServerClient`) to allow lazy instantiation per request
+  - TypeScript narrows `string | undefined` to `string` after `if (!x) throw` guard — no `!` assertion needed
+  - Both `npx tsc --noEmit` and `npm run lint` pass with zero errors
+---

@@ -56,7 +56,7 @@
         "All lib files are TypeScript with no errors and explicit return types"
       ],
       "priority": 3,
-      "passes": false
+      "passes": true
     },
     {
       "id": 4,
