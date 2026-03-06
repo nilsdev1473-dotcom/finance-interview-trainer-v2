@@ -15,6 +15,15 @@
 # Progress — DESIGN_SYSTEM.md loaded. Framer Motion + Lucide React required.
 ---
 
+## 2026-03-06 - Story 4
+- What was implemented: Supabase PostgreSQL migration for qa_pairs table and TypeScript type definitions
+- Files changed: supabase/migrations/001_create_qa_pairs.sql, types/database.ts
+- **Learnings for future iterations:**
+  - `types/database.ts` exports QAPair, QAPairInsert, EvaluationFeedback, and Database types
+  - Database type is structured for Supabase generic client compatibility (public.Tables.qa_pairs.Row/Insert/Update)
+  - Story 8 (evaluate API route) will import QAPairInsert from types/database.ts for Supabase inserts
+---
+
 ## 2026-03-06 - Story 2
 - What was implemented: Full shared UI component library — Button (4 variants + loading), Card (glassmorphism + solid, hoverable, Framer Motion entrance), Badge (5 variants), Input (label/error/success states), Progress (animated fill, color thresholds)
 - Files changed: components/ui/Button.tsx, Card.tsx, Badge.tsx, Input.tsx, Progress.tsx, index.ts

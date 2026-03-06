@@ -70,7 +70,7 @@
         "No TypeScript errors in types/database.ts"
       ],
       "priority": 4,
-      "passes": false
+      "passes": true
     },
     {
       "id": 5,
