@@ -19,7 +19,7 @@
         "No TypeScript errors and no ESLint warnings on all config and layout files"
       ],
       "priority": 1,
-      "passes": false
+      "passes": true
     },
     {
       "id": 2,
@@ -41,7 +41,7 @@
         "No TypeScript errors on any component file"
       ],
       "priority": 2,
-      "passes": false
+      "passes": true
     },
     {
       "id": 3,

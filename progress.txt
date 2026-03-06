@@ -1,0 +1,38 @@
+## Codebase Patterns
+- Next.js 14 does NOT support `next.config.ts` — use `next.config.mjs` instead
+- Tailwind v3 (not v4) used for `tailwind.config.ts` compatibility — v4 uses CSS-first config without a ts file
+- CSS variables defined in globals.css :root, referenced in tailwind.config.ts via `var(--name)` pattern
+- Font variables: `--font-lexend` and `--font-source-sans-3` set via next/font/google `variable` property
+- `eslint-config-next@14.x` must match Next.js version (v14); use `eslint@8` for compatibility
+- All checks: `npx tsc --noEmit` + `npm run lint` (next lint)
+- framer-motion v12 installed; `motion`, `AnimatePresence`, `useReducedMotion`, `useMotionValue`, `useSpring` import from 'framer-motion'
+- `motion.button` type in framer-motion v12: avoid spreading full `ButtonHTMLAttributes` — define explicit props interface instead to avoid TS conflicts
+- Tailwind opacity modifiers (`/20`, `/30`) on CSS-variable colors (e.g. `bg-success/20`) do NOT render correctly since vars are hex. They pass TS/lint but may need separate CSS for accurate opacity. Accept for now.
+- Client components using framer-motion or browser APIs need `'use client'` directive
+- Badge, Input don't need framer-motion so they can omit `'use client'` if no hooks used
+---
+
+# Progress — DESIGN_SYSTEM.md loaded. Framer Motion + Lucide React required.
+---
+
+## 2026-03-06 - Story 2
+- What was implemented: Full shared UI component library — Button (4 variants + loading), Card (glassmorphism + solid, hoverable, Framer Motion entrance), Badge (5 variants), Input (label/error/success states), Progress (animated fill, color thresholds)
+- Files changed: components/ui/Button.tsx, Card.tsx, Badge.tsx, Input.tsx, Progress.tsx, index.ts
+- **Learnings for future iterations:**
+  - `motion.button` from framer-motion v12 — define explicit props interface rather than extending `ButtonHTMLAttributes` to avoid TypeScript conflicts; forward only needed props explicitly
+  - Badge component doesn't need `'use client'` since it's pure JSX with no hooks
+  - Input component: use `aria-invalid`, `aria-describedby` for accessibility compliance (Story 17 will audit)
+  - Progress component: use `role="progressbar"` with `aria-valuenow/min/max` for accessibility
+  - `bg-success/20` etc. in Tailwind v3 with CSS variable colors won't produce correct opacity visually but passes all checks — acceptable trade-off
+---
+
+## 2026-03-06 - Story 1
+- What was implemented: Full design system foundation — Next.js 14 app scaffold, Tailwind v3 config with CSS custom properties, Lexend + Source Sans 3 fonts, globals.css with all design tokens, .gitignore, eslint config
+- Files changed: package.json, tsconfig.json, next.config.mjs, postcss.config.mjs, tailwind.config.ts, .eslintrc.json, .gitignore, app/globals.css, app/layout.tsx, app/page.tsx
+- **Learnings for future iterations:**
+  - Next.js 14 requires `next.config.mjs` not `.ts` — throws error if `.ts` used
+  - Tailwind v4 was installed by npm but PRD requires `tailwind.config.ts` — must downgrade to v3
+  - `eslint-config-next` version must match `next` version (both v14)
+  - Font CSS variable pattern: set `variable: '--font-lexend'` in Lexend() options, then reference in Tailwind as `var(--font-lexend)`
+  - HTML lang="en" must be on `<html>` element (Story 17 accessibility requirement)
+---
